@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analisis Linux Ubuntu 26.04 LTS — Irfan Maulana S (51250004)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================
+       UBUNTU SIGNATURE THEME TOKENS
+       (#E95420 Ubuntu Orange & #77216F Aubergine)
+       ========================================= */
+    :root {
+      --ubuntu-orange: #E95420;
+      --ubuntu-orange-hover: #D44717;
+      --ubuntu-orange-soft: rgba(233, 84, 32, 0.14);
+      --ubuntu-aubergine: #77216F;
+      --ubuntu-aubergine-deep: #2C001E;
+      --ubuntu-aubergine-mid: #4A153B;
+      --bg-body: #140812;
+      --bg-surface: #1F111C;
+      --bg-card: #281624;
+      --bg-card-elevated: #311C2C;
+      --bg-code: #0E080D;
+      --text-main: #F8F4F6;
+      --text-muted: #CFC1CA;
+      --text-dim: #9C8996;
+      --border-subtle: rgba(255, 255, 255, 0.10);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --border-accent: rgba(233, 84, 32, 0.45);
+      --accent-green: #38B44A;
+      --accent-sky: #38BDF8;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --transition-fast: 160ms ease;
+      --transition-slide: 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-body);
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(119, 33, 111, 0.35), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(233, 84, 32, 0.16), transparent 40%);
+      color: var(--text-main);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================
+       APP SHELL
+       ========================================= */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+      position: relative;
+    }
+
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+      z-index: 60;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 9.09%;
+      background: linear-gradient(90deg, var(--ubuntu-aubergine), var(--ubuntu-orange));
+      transition: width var(--transition-slide);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 20px;
+      background: rgba(31, 17, 28, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+      z-index: 50;
+      flex-shrink: 0;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--ubuntu-orange);
+      box-shadow: 0 0 0 3px rgba(233, 84, 32, 0.25);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      user-select: none;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--bg-card-elevated);
+      border-color: var(--border-strong);
+    }
+    .btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--ubuntu-orange);
+      border-color: var(--ubuntu-orange);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--ubuntu-orange-hover);
+      border-color: var(--ubuntu-orange-hover);
+    }
+    .btn-lg {
+      padding: 12px 24px;
+      font-size: 0.95rem;
+      border-radius: var(--radius-md);
+    }
+
+    /* =========================================
+       SLIDE VIEWPORT & TRANSITIONS
+       ========================================= */
+    .deck-viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 24px clamp(14px, 4vw, 52px) 22px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(28px);
+      transition:
+        opacity var(--transition-slide),
+        transform var(--transition-slide),
+        visibility var(--transition-slide);
+      display: flex;
+      flex-direction: column;
+    }
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+      z-index: 2;
+    }
+    .slide.exit-left {
+      opacity: 0;
+      transform: translateX(-28px);
+    }
+
+    .slide-inner {
+      width: 100%;
+      max-width: 1120px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .slide-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ubuntu-orange);
+      margin-bottom: 5px;
+    }
+    .slide-title {
+      font-size: clamp(1.38rem, 2.6vw, 2.15rem);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+    .slide-subtitle {
+      font-size: clamp(0.86rem, 1.2vw, 0.98rem);
+      color: var(--text-muted);
+      margin-top: 5px;
+      line-height: 1.5;
+      max-width: 840px;
+    }
+
+    /* Bottom Navigation */
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 20px;
+      background: rgba(31, 17, 28, 0.94);
+      border-top: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+      z-index: 50;
+      gap: 12px;
+    }
+    .slide-counter {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+      background: var(--bg-card);
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+    }
+    .nav-hint {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    /* =========================================
+       CARDS, GRIDS, BADGES, STATS
+       ========================================= */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-text {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: var(--ubuntu-orange-soft);
+      color: #FF8C61;
+      border: 1px solid rgba(233, 84, 32, 0.35);
+    }
+    .badge-purple {
+      background: rgba(119, 33, 111, 0.38);
+      color: #F0B6E8;
+      border-color: rgba(210, 120, 200, 0.35);
+    }
+    .badge-green {
+      background: rgba(56, 180, 74, 0.16);
+      color: #7EE787;
+      border-color: rgba(56, 180, 74, 0.35);
+    }
+    .badge-sky {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7DD3FC;
+      border-color: rgba(56, 189, 248, 0.32);
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-top: 3px solid var(--ubuntu-orange);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+    .stat-card.purple { border-top-color: #B453A8; }
+    .stat-card.green { border-top-color: var(--accent-green); }
+    .stat-value {
+      font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+      font-weight: 800;
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      line-height: 1.15;
+    }
+    .stat-label {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    .callout {
+      border-left: 3px solid var(--ubuntu-orange);
+      background: rgba(233, 84, 32, 0.1);
+      padding: 12px 15px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.84rem;
+      color: var(--text-main);
+      line-height: 1.55;
+    }
+    .callout-purple {
+      border-left-color: #C060B4;
+      background: rgba(119, 33, 111, 0.22);
+    }
+
+    /* =========================================
+       TABLES — TOUCH-SAFE HORIZONTAL SCROLL
+       ========================================= */
+    .table-hint {
+      display: none;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: #FF8C61;
+      text-align: right;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      min-width: 600px;
+    }
+    th, td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+      line-height: 1.45;
+    }
+    th {
+      background: var(--ubuntu-aubergine-deep);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 2px solid var(--ubuntu-orange);
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:nth-child(even) td { background: rgba(255, 255, 255, 0.02); }
+    td { color: var(--text-muted); }
+    td strong { color: var(--text-main); font-weight: 600; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #FFD1BF;
+    }
+
+    /* Hero Slide 1 */
+    .hero-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+      padding: clamp(28px, 5vw, 56px) clamp(20px, 4vw, 48px);
+      background: linear-gradient(145deg, rgba(44, 0, 30, 0.88), rgba(119, 33, 111, 0.38));
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-lg);
+    }
+    .hero-title {
+      font-size: clamp(1.65rem, 3.6vw, 2.75rem);
+      font-weight: 800;
+      line-height: 1.16;
+      letter-spacing: -0.025em;
+      color: #FFFFFF;
+      max-width: 880px;
+    }
+    .hero-subtitle {
+      font-size: clamp(0.95rem, 1.5vw, 1.2rem);
+      color: #FFAD8F;
+      font-weight: 600;
+    }
+    .identity-pill {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px 18px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: rgba(20, 8, 18, 0.65);
+      border: 1px solid var(--border-strong);
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+    .identity-pill strong { color: #FFFFFF; }
+
+    /* Bar Charts */
+    .bar-group { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+    .bar-row { display: flex; flex-direction: column; gap: 5px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-muted); gap: 10px; }
+    .bar-meta strong { color: var(--text-main); }
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .bar-orange { background: var(--ubuntu-orange); }
+    .bar-purple { background: #B453A8; }
+    .bar-green { background: var(--accent-green); }
+    .bar-slate { background: #64748B; }
+
+    /* Code Container */
+    .code-container {
+      background: var(--bg-code);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      background: rgba(119, 33, 111, 0.3);
+      border-bottom: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: #F0E6EE;
+      gap: 10px;
+    }
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.62;
+      color: #F4EAF2;
+    }
+
+    /* Interactive BDP Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .input-group { display: flex; flex-direction: column; gap: 5px; }
+    .input-group label { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; }
+    .input-group input, .input-group select {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-code);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+    }
+    .input-group input:focus, .input-group select:focus {
+      outline: none;
+      border-color: var(--ubuntu-orange);
+    }
+    .calc-result {
+      padding: 14px 16px;
+      background: rgba(233, 84, 32, 0.14);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Clean List */
+    .clean-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .clean-list li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+    .clean-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ubuntu-orange);
+    }
+    .clean-list li strong { color: var(--text-main); }
+
+    /* Overview Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 4, 10, 0.82);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-panel {
+      width: 100%;
+      max-width: 920px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .overview-item {
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      text-align: left;
+      transition: all var(--transition-fast);
+      color: var(--text-main);
+    }
+    .overview-item:hover, .overview-item.current {
+      border-color: var(--ubuntu-orange);
+      background: rgba(233, 84, 32, 0.14);
+    }
+    .overview-num {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--ubuntu-orange);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .overview-name { font-size: 0.84rem; font-weight: 600; line-height: 1.35; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: var(--accent-green);
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 8px 18px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 120;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 768px) {
+      .grid-2, .grid-3, .grid-4, .calc-grid { grid-template-columns: 1fr; }
+      .brand-sub, .nav-hint, .btn-label-hide { display: none; }
+      .table-hint { display: block; }
+      .toolbar { padding: 8px 12px; }
+      .nav-bar { padding: 8px 12px; }
+      .slide { padding: 16px 12px 20px; }
+      .slide-inner { margin: 0 auto; gap: 14px; }
+      .btn { padding: 8px 11px; }
+    }
+
+    /* Print / PDF */
+    @media print {
+      html, body {
+        height: auto !important;
+        overflow: visible !important;
+        background: #FFFFFF !important;
+        color: #1A1A1A !important;
+      }
+      .progress-track, .toolbar, .nav-bar, .modal-backdrop, .toast, .table-hint { display: none !important; }
+      .app-shell, .deck-viewport { display: block; height: auto; overflow: visible; }
+      .slide {
+        position: relative !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        page-break-after: always;
+        break-after: page;
+        min-height: 92vh;
+        padding: 18px !important;
+      }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .card, .stat-card, .hero-box, .table-scroll {
+        background: #FFFFFF !important;
+        color: #1A1A1A !important;
+        border-color: #CCCCCC !important;
+      }
+      th { background: #2C001E !important; color: #FFFFFF !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      td, .card-text, .slide-subtitle, .stat-label, .clean-list li { color: #333333 !important; }
+      .hero-title, .slide-title, .card-title, .stat-value, td strong { color: #111111 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Toolbar -->
+    <header class="toolbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-title">Linux Ubuntu 26.04 LTS</span>
+        <span class="brand-sub">Irfan Maulana S · 51250004</span>
+      </div>
+      <div class="toolbar-actions">
+        <button class="btn" id="btnOverview" title="Daftar Slide (O)">
+          <span>☰</span><span class="btn-label-hide">Daftar Slide</span>
+        </button>
+        <button class="btn" id="btnFullscreen" title="Layar Penuh (F)">
+          <span>⛶</span><span class="btn-label-hide">Fullscreen</span>
+        </button>
+        <button class="btn" id="btnPrint" title="Cetak / Simpan PDF">
+          <span>🖨</span><span class="btn-label-hide">PDF</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Slide Viewport -->
+    <main class="deck-viewport" id="deckViewport">
+
+      <!-- SLIDE 1: JUDUL & IDENTITAS -->
+      <section class="slide active" data-title="Judul & Identitas">
+        <div class="slide-inner">
+          <div class="hero-box">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+              <span class="badge">Tugas Individu • Sistem Operasi</span>
+              <span class="badge badge-purple">Resolute Raccoon · Kernel 7.0</span>
+            </div>
+            <h1 class="hero-title">Analisis Performa, Optimasi, Perbandingan Arsitektur, dan Tren Riset Linux Ubuntu 26.04 LTS</h1>
+            <p class="hero-subtitle">Studi Komprehensif Kernel, Jaringan, Cloud, Mobile OS &amp; Riset 2026</p>
+            <div class="identity-pill">
+              <span><strong>Nama:</strong> Irfan Maulana S</span>
+              <span style="color:var(--border-strong)">|</span>
+              <span><strong>NIM:</strong> 51250004</span>
+            </div>
+            <button class="btn btn-primary btn-lg" id="btnStart">Mulai Presentasi →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: PROFIL & PEMBARUAN ARSITEKTUR -->
+      <section class="slide" data-title="Profil & Arsitektur Ubuntu 26.04 LTS">
+        <div class="slide-inner">
+          <div>
+            <div class="slide-kicker">02 • Profil & Pembaruan Arsitektur</div>
+            <h2 class="slide-title">Ubuntu 24.04 LTS vs Ubuntu 26.04 LTS</h2>
+            <p class="slide-subtitle">Resolute Raccoon (rilis April 2026) membawa pembaruan menyeluruh pada kernel, desktop, init system, toolchain, hingga kriptografi pascakuantum.</p>
+          </div>
+
+          <div>
+            <div class="table-hint">Geser tabel ke samping →</div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Komponen Sistem</th>
+                    <th>Ubuntu 24.04 LTS (Noble Numbat)</th>
+                    <th>Ubuntu 26.04 LTS (Resolute Raccoon)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Kernel Linux</strong></td>
+                    <td>Linux 6.8</td>
+                    <td><strong>Linux 7.0</strong> (EEVDF matang, <code>sched_ext</code> eBPF)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Desktop Environment</strong></td>
+                    <td>GNOME 46 (X11/Wayland)</td>
+                    <td><strong>GNOME 50</strong> (Wayland murni)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Init System</strong></td>
+                    <td>systemd 255</td>
+                    <td><strong>systemd 259</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Generator Initramfs</strong></td>
+                    <td><code>initramfs-tools</code></td>
+                    <td><strong>Dracut</strong> (booting lebih modular)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Manajer Paket</strong></td>
+                    <td>APT 2.7</td>
+                    <td><strong>APT 3.1</strong> (solver baru &amp; UI lebih jelas)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Toolchain Kompilator</strong></td>
+                    <td>GCC 13 / LLVM 18 / Rust 1.75</td>
+                    <td><strong>GCC 15.2 / LLVM 21 / Rust 1.93</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Basis Data Default</strong></td>
+                    <td>PostgreSQL 16</td>
+                    <td><strong>PostgreSQL 18</strong> (I/O asinkron)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>OpenSSH &amp; ISA</strong></td>
+                    <td>OpenSSH 9.6 / AMD64v1</td>
+                    <td><strong>OpenSSH 10.2p1</strong> &amp; dukungan <strong>AMD64v3</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: ANALISIS PERFORMA CPU -->
+      <section class="slide" data-title="Analisis Performa CPU">
+        <div class="slide-inner">
+          <div>
+            <div class="slide-kicker">03 • Analisis Performa CPU</div>
+            <h2 class="slide-title">Penjadwal EEVDF, sched_ext eBPF &amp; Benchmark</h2>
+            <p class="slide-subtitle">Transisi dari Completely Fair Scheduler (CFS) menuju penjadwal berbasis <em>virtual deadline</em> serta ekstensi eBPF.</p>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="badge" style="margin-bottom:8px;">CPU Scheduler</div>
+              <div class="card-title">EEVDF vs CFS &amp; eBPF <code>sched_ext</code></div>
+              <ul class="clean-list">
+                <li><strong>CFS (Legacy):</strong> Menggunakan <em>virtual runtime</em> seragam; kurang optimal pada beban interaktif dengan latensi ketat.</li>
+                <li><strong>EEVDF (Linux 7.0):</strong> Memilih proses yang memenuhi syarat dengan <em>virtual deadline</em> paling awal sehingga responsivitas desktop dan server meningkat.</li>
+                <li><strong><code>sched_ext</code> (eBPF):</strong> Memungkinkan penjadwal khusus (mis. untuk gaming, AI, atau HPC) dimuat secara dinamis tanpa kompilasi ulang kernel.</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <div class="badge badge-purple" style="margin-bottom:8px;">Phoronix Benchmark</div>
+              <div class="card-title">Workstation: Ubuntu 26.04 vs Windows 11</div>
+              <div class="bar-group">
+                <div class="bar-row">
+                  <div class="bar-meta"><strong>Ubuntu 26.04 LTS (Native)</strong><span>109% (Baseline +9%)</span></div>
+                  <div class="bar-track"><div class="bar-fill bar-orange" style="width:94%"></div></div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-meta"><strong>Windows 11 Pro (Native)</strong><span>100%</span></div>
+                  <div class="bar-track"><div class="bar-fill bar-slate" style="width:86%"></div></div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-meta"><strong>Ubuntu via WSL2</strong><span>~92–96% (Overhead Hyper-V/VHDX)</span></div>
+                  <div class="bar-track"><div class="bar-fill bar-purple" style="width:80%"></div></div>
+                </div>
+              </div>
+              <p class="card-text" style="margin-top:12px;">Catatan: Pengujian pada workstation menunjukkan Ubuntu native unggul rata-rata <strong>+9%</strong> dibandingkan Windows 11 Pro. Penggunaan WSL2 menimbulkan <strong>overhead</strong> virtualisasi terutama pada akses filesystem lintas OS.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: ANALISIS I/O ASINKRON & FILESYSTEM -->
+      <section class="slide" data-title="I/O Asinkron & Filesystem">
+        <div class="slide-inner">
+          <div>
+            <div class="slide-kicker">04 • Analisis I/O & Penyimpanan</div>
+            <h2 class="slide-title">io_uring vs libaio vs SPDK &amp; 5 Filesystem</h2>
+            <p class="slide-subtitle">Perbandingan antarmuka I/O modern, catatan regresi IOMMU, dan karakteristik lima sistem berkas utama di Linux.</p>
+          </div>
+
+          <div class="grid-3">
+            <div class="stat-card">
+              <div class="stat-value">io_uring</div>
+              <div class="stat-label"><em>Ring buffer</em> ganda (SQ/CQ) di memori bersama; memangkas syscall secara drastis.</div>
+            </div>
+            <div class="stat-card purple">
+              <div class="stat-value">libaio / SPDK</div>
+              <div class="stat-label"><code>libaio</code> terbatas pada Direct I/O; <strong>SPDK</strong> menggunakan <em>user-space polling</em> untuk latensi mikrodetik.</div>
+            </div>
+            <div class="stat-card green">
+              <div class="stat-value">-30%</div>
+              <div class="stat-label">Potensi regresi throughput I/O saat mode terjemahan <strong>IOMMU</strong> aktif tanpa <em>passthrough</em>.</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="table-hint">Geser tabel ke samping →</div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Filesystem</th>
+                    <th>Tipe / Fitur Utama</th>
+                    <th>Integritas &amp; Snapshot</th>
+                    <th>Rekomendasi Beban Kerja</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>EXT4</strong></td>
+                    <td>Journaling klasik, sangat matang</td>
+                    <td>Journaling metadata (tanpa CoW bawaan)</td>
+                    <td>Desktop/server umum &amp; root partition</td>
+                  </tr>
+                  <tr>
+                    <td><strong>XFS</strong></td>
+                    <td>Skalabilitas tinggi, paralelisme besar</td>
+                    <td>Journaling metadata, <em>reflink</em></td>
+                    <td>Database besar, file multimedia, RHEL/server</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Btrfs</strong></td>
+                    <td>Copy-on-Write (CoW), kompresi transparan</td>
+                    <td>Checksum data + snapshot instan</td>
+                    <td>Workstation modern &amp; manajemen subvolume</td>
+                  </tr>
+                  <tr>
+                    <td><strong>OpenZFS</strong></td>
+                    <td>CoW enterprise, RAID-Z, ARC/L2ARC</td>
+                    <td>End-to-end checksum + self-healing</td>
+                    <td>Storage server, NAS, integritas data kritis</td>
+                  </tr>
+                  <tr>
+                    <td><strong>F2FS</strong></td>
+                    <td>Log-structured khusus flash/NAND</td>
+                    <td>Optimasi <em>write amplification</em></td>
+                    <td>SSD, eMMC, dan perangkat berbasis flash</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: OPTIMASI OS UBUNTU (SYSCTL & SCHEDULER) -->
+      <section class="slide" data-title="Optimasi OS: sysctl & Memori">
+        <div class="slide-inner">
+          <div>
+            <div class="slide-kicker">05 • Optimasi OS Ubuntu</div>
+            <h2 class="slide-title">Parameter sysctl, Memori &amp; I/O Scheduler</h2>
+            <p class="slide-subtitle">Penyesuaian kernel untuk menyeimbangkan latensi aplikasi interaktif dan throughput beban kerja server.</p>
+          </div>
+
+          <div>
+            <div class="table-hint">Geser tabel ke samping →</div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Parameter / Fitur</th>
+                    <th>Nilai Rekomendasi</th>
+                    <th>Efek &amp; Pertimbangan Teknis</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>vm.swappiness</code></td>
+                    <td><strong>10</strong> (Server) / <strong>100</strong> (zram)</td>
+                    <td>Menekan swapping ke disk pada server DB; lebih agresif kompresi saat memakai zram.</td>
+                  </tr>
+                  <tr>
+                    <td><code>vm.vfs_cache_pressure</code></td>
+                    <td><strong>50</strong></td>
+                    <td>Mempertahankan cache inode &amp; directory (dentry) lebih lama di RAM.</td>
+                  </tr>
+                  <tr>
+                    <td><code>vm.dirty_background_ratio</code></td>
+                    <td><strong>5</strong></td>
+                    <td>Memulai <em>flush</em> halaman kotor ke disk lebih dini agar tidak terjadi lonjakan I/O.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>THP (Transparent HugePages)</strong></td>
+                    <td><code>madvise</code> / <code>never</code></td>
+                    <td>Menghindari stall latensi pada database in-memory (Redis/PostgreSQL).</td>
+                  </tr>
+                  <tr>
+                    <td><strong>HugeTLB</strong></td>
+                    <td>Alokasi statis sesuai DB</td>
+                    <td>Mengurangi TLB miss pada beban kerja memori sangat besar.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>zram</strong></td>
+                    <td><strong>50% RAM</strong> (<code>lz4</code>/<code>zstd</code>)</td>
+                    <td>Swap terkompresi di RAM untuk meningkatkan responsivitas saat memori penuh.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>I/O Scheduler</strong></td>
+                    <td><code>none</code> (NVMe) / <code>mq-deadline</code></td>
+                    <td><code>none</code> meminimalkan overhead pada NVMe modern; <code>bfq</code> untuk desktop/HDD.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: KONFIGURASI PERSISTEN SYSCTL -->
+      <section class="slide" data-title="Konfigurasi Persisten sysctl">
+        <div class="slide-inner">
+          <div>
+            <div class="slide-kicker">06 • Implementasi Konfigurasi</div>
+            <h2 class="slide-title">Konfigurasi Persisten sysctl</h2>
+            <p class="slide-subtitle">Simpan pada berkas <code>/etc/sysctl.d/99-ubuntu-performance.conf</code> lalu terapkan dengan perintah <code>sudo sysctl --system</code>.</p>
+          </div>
+
+          <div class="code-container">
+            <div class="code-header">
+              <span>/etc/sysctl.d/99-ubuntu-performance.conf</span>
+              <button class="btn" id="btnCopySysctl">Salin Kode</button>
+            </div>
+            <pre id="sysctlCode"># === Memori & Cache ===
+vm.swappiness = 10
+vm.vfs_cache_pressure = 50
+vm.dirty_background_ratio = 5
+vm.dirty_ratio = 15
+
+# === Jaringan & TCP BBR ===
+net.core.default_qdisc = fq
+net.ipv4.tcp_congestion_control = bbr
+
+# === Buffer Socket (Optimasi Link Cepat) ===
+net.core.rmem_max = 16777216
+net.core.wmem_max = 16777216
+net.ipv4.tcp_rmem = 4096 87380 16777216
+net.ipv4.tcp_wmem = 4096 65536 16777216
+
+# === Keamanan & Batas File Descriptor ===
+fs.file-max = 2097152
+net.core.somaxconn = 4096</pre>
+          </div>
+
+          <div class="callout">
+            <strong>Tips Pengujian:</strong> Selalu catat <em>baseline</em> performa (dengan <code>vmstat</code>, <code>iostat</code>, dan <code>iperf3</code>) sebelum mengubah parameter kernel agar peningkatan bisa diverifikasi secara objektif.
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: TCP BBR & KALKULATOR BDP -->
+      <section class="slide" data-title="TCP BBR & Kalkulator BDP">
+        <div class="slide-inner">
+          <div>
+            <div class="slide-kicker">07 • Optimasi Jaringan</div>
+            <h2 class="slide-title">TCP BBR &amp; Kalkulator Bandwidth-Delay Product (BDP)</h2>
+            <p class="slide-subtitle">BBR memperkirakan kapasitas bandwidth dan RTT aktual untuk menghindari penurunan throughput akibat <em>packet loss</em> acak.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Kalkulator Interaktif BDP (Ukuran Buffer TCP Optimal)</div>
+            <p class="card-text" style="margin-bottom:14px;">Rumus: <code>BDP (Byte) = Bandwidth (bps) × RTT (detik) / 8</code></p>
+            <div class="calc-grid">
+              <div class="input-group">
+                <label for="bdpBw">Bandwidth Jaringan</label>
+                <input type="number" id="bdpBw" value="10" min="0.1" step="0.5">
+              </div>
+              <div class="input-group">
+                <label for="bdpUnit">Satuan Bandwidth</label>
+                <select id="bdpUnit">
+                  <option value="gbps" selected>Gbps</option>
+                  <option value="mbps">Mbps</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label for="bdpRtt">Round-Trip Time / RTT (ms)</label>
+                <input type="number" id="bdpRtt" value="20" min="0.1" step="1">
+              </div>
+            </div>
+            <div class="calc-result">
+              <div>
+                <div style="font-size:0.78rem; color:var(--text-muted);">Ukuran Buffer TCP Optimal (BDP)</div>
+                <div id="bdpOutput" style="font-family:var(--font-mono); font-size:1.5rem; font-weight:800; color:#FFFFFF;">25.00 MB</div>
+              </div>
+              <span class="badge" id="bdpBadge">Buffer default 4 MB kurang!</span>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">Mengapa TCP BBR?</div>
+              <p class="card-text">Berbeda dari CUBIC yang bereaksi keras saat ada satu paket hilang, <strong>BBR</strong> menjaga antrean tetap dangkal (low latency) sambil memaksimalkan saturasi link WAN/cloud.</p>
+            </div>
+            <div class="card">
+              <div class="card-title">Pasangan Wajib: <code>fq</code></div>
+              <p class="card-text">Gunakan <code>net.core.default_qdisc = fq</code> (Fair Queueing) agar kernel dapat melakukan <em>packet pacing</em> secara presisi.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: PEMROSESAN PAKET CEPAT (XDP VS DPDK) -->
+      <section class="slide" data-title="Pemrosesan Paket Cepat: XDP vs DPDK">
+        <div class="slide-inner">
+          <div>
+            <div class="slide-kicker">08 • Jaringan Kecepatan Tinggi</div>
+            <h2 class="slide-title">Pemrosesan Paket Cepat: XDP vs DPDK</h2>
+            <p class="slide-subtitle">Dua pendekatan utama untuk menangani jutaan paket per detik (Mpps) pada beban kerja infrastruktur modern.</p>
+          </div>
+
+          <div>
+            <div class="table-hint">Geser tabel ke samping →</div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Aspek Perbandingan</th>
+                    <th>XDP (eXpress Data Path)</th>
+                    <th>DPDK (Data Plane Development Kit)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Lokasi Eksekusi</strong></td>
+                    <td>Program eBPF di dalam <em>driver</em> NIC (kernel space)</td>
+                    <td><em>Kernel bypass</em> penuh di <em>user space</em></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Driver &amp; Perangkat</strong></td>
+                    <td>Tetap menggunakan driver Linux standar</td>
+                    <td>Mengambil alih NIC via <code>vfio-pci</code> / driver PMD</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Konsumsi CPU</strong></td>
+                    <td>Efisien (<em>interrupt-driven</em> / NAPI)</td>
+                    <td>Tinggi (<em>poll-mode</em> 100% pada core terdedikasi)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Integrasi Stack Linux</strong></td>
+                    <td>Mulus; paket bisa diteruskan ke stack TCP/IP kernel</td>
+                    <td>Terisolasi; aplikasi mengelola stack jaringan sendiri</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Kasus Penggunaan</strong></td>
+                    <td>Mitigasi DDoS, load balancer (Katran), observabilitas</td>
+                    <td>Router inti, NFV, telekomunikasi <strong>100 Gbps+</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: EKOSISTEM CLOUD & OBSERVABILITAS -->
+      <section class="slide" data-title="Ekosistem Cloud & Observabilitas">
+        <div class="slide-inner">
+          <div>
+            <div class="slide-kicker">09 • Ekosistem Cloud & Distributed Systems</div>
+            <h2 class="slide-title">Kubernetes, Pangsa Pasar &amp; Observabilitas</h2>
+            <p class="slide-subtitle">Dominasi Linux dan Ubuntu sebagai fondasi infrastruktur cloud, arsitektur hybrid, serta standar telemetri modern.</p>
+          </div>
+
+          <div class="grid-4">
+            <div class="stat-card">
+              <div class="stat-value">82%</div>
+              <div class="stat-label">Adopsi <strong>Kubernetes</strong> dalam survei CNCF pada sistem produksi.</div>
+            </div>
+            <div class="stat-card purple">
+              <div class="stat-value">64,7%</div>
+              <div class="stat-label">Pangsa pasar web server global dijalankan oleh <strong>Linux</strong>.</div>
+            </div>
+            <div class="stat-card green">
+              <div class="stat-value">15,2%</div>
+              <div class="stat-label">Pangsa pasar server web spesifik distribusi <strong>Ubuntu</strong>.</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">73%</div>
+              <div class="stat-label">Organisasi mengadopsi strategi arsitektur <strong>Hybrid Cloud</strong>.</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">Orkestrasi &amp; Distribusi Kontainer</div>
+              <p class="card-text">Ubuntu Server menjadi base image paling populer pada Docker dan klaster Kubernetes (termasuk distribusi ringan <strong>MicroK8s</strong> dan <strong>K3s</strong>) berkat siklus keamanan LTS yang panjang dan repositori paket yang stabil.</p>
+            </div>
+            <div class="card">
+              <div class="card-title">Observabilitas dengan OpenTelemetry</div>
+              <p class="card-text">Standarisasi <strong>metrics, logs, dan distributed traces</strong> melalui <strong>OpenTelemetry (OTel)</strong> yang terintegrasi dengan Prometheus, Grafana, dan instrumen kernel berbasis eBPF untuk visibilitas tanpa overhead tinggi.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: PERBANDINGAN OS DESKTOP/PC VS MOBILE OS -->
+      <section class="slide" data-title="PC OS vs Mobile OS">
+        <div class="slide-inner">
+          <div>
+            <div class="slide-kicker">10 • Perbandingan Arsitektur</div>
+            <h2 class="slide-title">OS Desktop/PC vs Mobile OS</h2>
+            <p class="slide-subtitle">Perbedaan desain kernel, manajemen daya, isolasi keamanan, dan ekosistem aplikasi antar platform.</p>
+          </div>
+
+          <div>
+            <div class="table-hint">Geser tabel ke samping →</div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Sistem Operasi</th>
+                    <th>Kategori</th>
+                    <th>Arsitektur Kernel</th>
+                    <th>Karakteristik Utama</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Ubuntu 26.04 LTS</strong></td>
+                    <td>PC / Server</td>
+                    <td>Monolitik (Linux 7.0)</td>
+                    <td>Open-source, <code>apt</code>/<code>snap</code>, kontrol root penuh.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Windows 11</strong></td>
+                    <td>PC / Laptop</td>
+                    <td>Hybrid (Windows NT)</td>
+                    <td>Kompatibilitas perangkat lunak desktop &amp; gaming luas.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>macOS</strong></td>
+                    <td>PC / Laptop</td>
+                    <td>Hybrid (XNU: Mach + BSD)</td>
+                    <td>Integrasi vertikal perangkat keras Apple Silicon.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Android</strong></td>
+                    <td>Mobile OS</td>
+                    <td>Monolitik (Linux + Binder IPC)</td>
+                    <td>Sandboxing ketat &amp; pembatasan proses latar belakang.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>iOS</strong></td>
+                    <td>Mobile OS</td>
+                    <td>Hybrid (XNU)</td>
+                    <td>Ekosistem tertutup, keamanan &amp; efisiensi baterai tinggi.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>HarmonyOS NEXT</strong></td>
+                    <td>Mobile / Multi</td>
+                    <td>Microkernel (OpenHarmony)</td>
+                    <td>Tanpa kompatibilitas APK Android, arsitektur terdistribusi.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="callout callout-purple">
+            <strong>Catatan Kritis Benchmark Microkernel:</strong> Klaim peningkatan performa dan efisiensi pada <strong>HarmonyOS NEXT</strong> saat ini sebagian besar bersumber dari materi internal vendor dan masih membutuhkan verifikasi <em>benchmark independen</em> yang setara lintas perangkat keras.
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: TREN RISET 2026 & PENUTUP -->
+      <section class="slide" data-title="Tren Riset 2026 & Penutup">
+        <div class="slide-inner">
+          <div>
+            <div class="slide-kicker">11 • Tren Riset Masa Depan & Penutup</div>
+            <h2 class="slide-title">Rust for Linux, Framekernel, Unikernel &amp; OSDI/SOSP 2026</h2>
+            <p class="slide-subtitle">Evolusi sistem operasi menuju keamanan memori bawaan, isolasi ringan, dan dukungan perangkat keras era AI.</p>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <div class="badge" style="margin-bottom:8px;">Rust for Linux 7.2.4</div>
+              <div class="card-title">Keamanan Memori</div>
+              <p class="card-text">Integrasi stabil bahasa <strong>Rust</strong> di kernel Linux (~473 file &amp; ~114.000 baris kode) guna mencegah kerentanan memori seperti <em>use-after-free</em> dan <em>buffer overflow</em>.</p>
+            </div>
+            <div class="card">
+              <div class="badge badge-purple" style="margin-bottom:8px;">Arsitektur Baru</div>
+              <div class="card-title">Framekernel Asterinas</div>
+              <p class="card-text">Memisahkan inti minimal berbasis <code>unsafe</code> (OSTD) dari layanan OS dalam <strong>safe Rust</strong> sambil tetap menjaga kompatibilitas ABI Linux.</p>
+            </div>
+            <div class="card">
+              <div class="badge badge-green" style="margin-bottom:8px;">Confidential Cloud</div>
+              <div class="card-title">Unikraft + AMD SEV-SNP</div>
+              <p class="card-text">Unikernel <strong>Unikraft</strong> memangkas ukuran image &amp; waktu <em>cold start</em>, dipadukan enkripsi memori VM melalui <strong>AMD SEV-SNP</strong>.</p>
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="card"><div class="badge" style="margin-bottom:6px;">OSDI 2026</div><div class="card-title">Strata</div><p class="card-text">Optimasi KV-cache hierarkis untuk throughput inferensi LLM hingga <strong>5×</strong> lebih tinggi.</p></div>
+            <div class="card"><div class="badge badge-purple" style="margin-bottom:6px;">Riset 2026</div><div class="card-title">ECHO</div><p class="card-text">Akselerasi <em>sparse attention</em> LLM hingga <strong>2,1×</strong> lebih cepat.</p></div>
+            <div class="card"><div class="badge badge-sky" style="margin-bottom:6px;">Memori GPU</div><div class="card-title">Prism</div><p class="card-text"><em>GPU memory ballooning</em> untuk berbagi VRAM secara elastis.</p></div>
+            <div class="card"><div class="badge badge-green" style="margin-bottom:6px;">SOSP 2026</div><div class="card-title">Linux AGX</div><p class="card-text">Penjadwalan GPU terintegrasi di kernel untuk <em>Physical AI</em>.</p></div>
+          </div>
+
+          <div class="card" style="border-color: var(--border-accent); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <span style="font-size:0.9rem; font-weight:600;">Terima kasih atas perhatiannya.</span>
+            <span style="font-size:0.86rem; color:var(--text-muted);"><strong>Irfan Maulana S</strong> • NIM: <strong>51250004</strong> • Linux Ubuntu 26.04 LTS</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <footer class="nav-bar">
+      <button class="btn" id="btnPrev">← Sebelumnya</button>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <span class="slide-counter" id="slideCounter">1 / 11</span>
+        <span class="nav-hint">Pintasan: ← / → · Space · O (Daftar) · F (Fullscreen)</span>
+      </div>
+      <button class="btn btn-primary" id="btnNext">Berikutnya →</button>
+    </footer>
+  </div>
+
+  <!-- Overview Modal -->
+  <div class="modal-backdrop" id="overviewModal">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 style="font-size:1.05rem; font-weight:700;">Daftar Slide Presentasi (11 Slide)</h3>
+        <button class="btn" id="btnCloseOverview">✕ Tutup</button>
+      </div>
+      <div class="overview-grid" id="overviewGrid"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">Kode sysctl berhasil disalin!</div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const total = slides.length;
+      let current = 0;
+
+      const progressFill = document.getElementById('progressFill');
+      const slideCounter = document.getElementById('slideCounter');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const btnStart = document.getElementById('btnStart');
+      const btnOverview = document.getElementById('btnOverview');
+      const btnCloseOverview = document.getElementById('btnCloseOverview');
+      const btnFullscreen = document.getElementById('btnFullscreen');
+      const btnPrint = document.getElementById('btnPrint');
+      const overviewModal = document.getElementById('overviewModal');
+      const overviewGrid = document.getElementById('overviewGrid');
+      const toast = document.getElementById('toast');
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2200);
+      }
+
+      function updateUI() {
+        slideCounter.textContent = `${current + 1} / ${total}`;
+        progressFill.style.width = `${((current + 1) / total) * 100}%`;
+        btnPrev.disabled = current === 0;
+        btnNext.disabled = current === total - 1;
+      }
+
+      function goToSlide(index) {
+        if (index < 0 || index >= total || index === current) return;
+        const prevIndex = current;
+        slides[prevIndex].classList.remove('active');
+        if (index > prevIndex) {
+          slides[prevIndex].classList.add('exit-left');
+        } else {
+          slides[prevIndex].classList.remove('exit-left');
+        }
+        setTimeout(() => slides[prevIndex].classList.remove('exit-left'), 340);
+
+        current = index;
+        slides[current].classList.remove('exit-left');
+        slides[current].classList.add('active');
+        slides[current].scrollTop = 0;
+        updateUI();
+      }
+
+      function renderOverview() {
+        overviewGrid.innerHTML = '';
+        slides.forEach((slide, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'overview-item' + (idx === current ? ' current' : '');
+          btn.innerHTML = `<div class="overview-num">SLIDE ${idx + 1}</div><div class="overview-name">${slide.dataset.title || 'Slide ' + (idx + 1)}</div>`;
+          btn.addEventListener('click', () => {
+            goToSlide(idx);
+            overviewModal.classList.remove('open');
+          });
+          overviewGrid.appendChild(btn);
+        });
+      }
+
+      // Navigation buttons
+      btnPrev.addEventListener('click', () => goToSlide(current - 1));
+      btnNext.addEventListener('click', () => goToSlide(current + 1));
+      if (btnStart) btnStart.addEventListener('click', () => goToSlide(1));
+
+      btnOverview.addEventListener('click', () => {
+        renderOverview();
+        overviewModal.classList.add('open');
+      });
+      btnCloseOverview.addEventListener('click', () => overviewModal.classList.remove('open'));
+      overviewModal.addEventListener('click', (e) => {
+        if (e.target === overviewModal) overviewModal.classList.remove('open');
+      });
+
+      btnFullscreen.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      btnPrint.addEventListener('click', () => window.print());
+
+      // Keyboard shortcuts
+      document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+          e.preventDefault();
+          goToSlide(current + 1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          goToSlide(current - 1);
+        } else if (e.key.toLowerCase() === 'o') {
+          renderOverview();
+          overviewModal.classList.toggle('open');
+        } else if (e.key.toLowerCase() === 'f') {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          } else {
+            document.exitFullscreen().catch(() => {});
+          }
+        } else if (e.key === 'Escape') {
+          overviewModal.classList.remove('open');
+        }
+      });
+
+      // =========================================
+      // TOUCH SWIPE (MOBILE) — BLOCKED ON TABLES
+      // =========================================
+      const swipeBlockSelector = '.table-scroll, .table-wrapper, table, pre, code, input, button, select, textarea';
+      const viewport = document.getElementById('deckViewport');
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let ignoreSwipe = false;
+
+      // Isolate horizontal scroll events inside every .table-scroll
+      document.querySelectorAll('.table-scroll').forEach((el) => {
+        ['touchstart', 'touchmove', 'touchend'].forEach((evt) => {
+          el.addEventListener(evt, (e) => {
+            e.stopPropagation();
+          }, { passive: true });
+        });
+      });
+
+      viewport.addEventListener('touchstart', (e) => {
+        if (e.target && e.target.closest(swipeBlockSelector)) {
+          ignoreSwipe = true;
+          return;
+        }
+        ignoreSwipe = false;
+        touchStartX = e.changedTouches[0].screenX;
+        touchStartY = e.changedTouches[0].screenY;
+      }, { passive: true });
+
+      viewport.addEventListener('touchmove', (e) => {
+        if (e.target && e.target.closest(swipeBlockSelector)) {
+          ignoreSwipe = true;
+        }
+      }, { passive: true });
+
+      viewport.addEventListener('touchend', (e) => {
+        if (ignoreSwipe || (e.target && e.target.closest(swipeBlockSelector))) {
+          ignoreSwipe = false;
+          return;
+        }
+        const dx = e.changedTouches[0].screenX - touchStartX;
+        const dy = e.changedTouches[0].screenY - touchStartY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0) goToSlide(current + 1);
+          else goToSlide(current - 1);
+        }
+      }, { passive: true });
+
+      // Copy sysctl code (using execCommand for compatibility)
+      const btnCopySysctl = document.getElementById('btnCopySysctl');
+      const sysctlCode = document.getElementById('sysctlCode');
+      if (btnCopySysctl && sysctlCode) {
+        btnCopySysctl.addEventListener('click', () => {
+          const textArea = document.createElement('textarea');
+          textArea.value = sysctlCode.textContent;
+          textArea.style.position = 'fixed';
+          textArea.style.opacity = '0';
+          document.body.appendChild(textArea);
+          textArea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textArea);
+          showToast('Kode sysctl berhasil disalin!');
+        });
+      }
+
+      // Interactive BDP Calculator
+      const bdpBw = document.getElementById('bdpBw');
+      const bdpUnit = document.getElementById('bdpUnit');
+      const bdpRtt = document.getElementById('bdpRtt');
+      const bdpOutput = document.getElementById('bdpOutput');
+      const bdpBadge = document.getElementById('bdpBadge');
+
+      function updateBDP() {
+        const val = parseFloat(bdpBw.value) || 0;
+        const rttMs = parseFloat(bdpRtt.value) || 0;
+        const gbps = bdpUnit.value === 'mbps' ? val / 1000 : val;
+        // BDP (MB) = (Gbps * 1000 Mbps * rttMs / 1000 s) / 8 = (Gbps * rttMs) / 8
+        const mb = (gbps * rttMs) / 8;
+        bdpOutput.textContent = `${mb.toFixed(2)} MB`;
+        if (mb > 4) {
+          bdpBadge.textContent = 'Buffer default 4 MB kurang!';
+          bdpBadge.className = 'badge';
+        } else {
+          bdpBadge.textContent = 'Buffer default 4 MB memadai';
+          bdpBadge.className = 'badge badge-green';
+        }
+      }
+      if (bdpBw && bdpUnit && bdpRtt) {
+        bdpBw.addEventListener('input', updateBDP);
+        bdpUnit.addEventListener('change', updateBDP);
+        bdpRtt.addEventListener('input', updateBDP);
+        updateBDP();
+      }
+
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
